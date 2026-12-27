@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/banner.png" alt="Left 4 Dead 2 VR Standalone" width="640"></p>
 
+<p align="center"><img src="docs/gameplay1.gif" alt="Gameplay on the headset: a horde at the door" width="420"> <img src="docs/gameplay2.gif" alt="Gameplay on the headset: shooting in the mall" width="420"></p>
+
 Left 4 Dead 2 with the L4D2VR mod, running on the headset itself (Meta Quest), with no PC while you play.
 
 The VR mod is **[L4D2VR by sd805](https://github.com/sd805/l4d2vr)**, the original mod. This project puts it on the headset.
