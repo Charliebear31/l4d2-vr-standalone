@@ -1,0 +1,2 @@
+# port patch (host\modules.c): g_pClientMode wait, CMP ESI,500 -> 60000
+202dad07 000001f4

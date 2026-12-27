@@ -1,0 +1,11 @@
+l4d2vr/modzip/
+l4d2vr/modsrc/
+buildtools/
+*.apk
+*.so
+*.o
+*.dll
+*.exe
+*.vpk
+*.keystore
+__pycache__/

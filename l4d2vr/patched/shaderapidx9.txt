@@ -1,0 +1,6 @@
+# run-time patched immediates (tools/find-code-patches.py from run10.err)
+22a0c4f1 00008000
+22a0c50a 00008000
+22a0c59d 00008000
+22a0c5b7 00008000
+22a0ccd6 00008000

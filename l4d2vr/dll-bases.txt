@@ -1,0 +1,38 @@
+# name  guest-base  file (relative to the game folder; MOD: = bundled L4D2VR file)
+# written by tools/make-bases.py. left4dead2.exe keeps its own base. 1 MB slots + 1 MB gap.
+left4dead2  00400000  left4dead2.exe
+d3d9                 20000000  MOD:d3d9.dll
+tier0                21400000  bin/tier0.dll
+vstdlib              21600000  bin/vstdlib.dll
+launcher             21800000  bin/launcher.dll
+engine               21a00000  bin/engine.dll
+filesystem_stdio     22300000  bin/filesystem_stdio.dll
+inputsystem          22500000  bin/inputsystem.dll
+materialsystem       22700000  bin/materialsystem.dll
+shaderapidx9         22a00000  bin/shaderapidx9.dll
+stdshader_dx9        22c00000  bin/stdshader_dx9.dll
+studiorender         22e00000  bin/studiorender.dll
+datacache            23400000  bin/datacache.dll
+vphysics             23600000  bin/vphysics.dll
+soundemittersystem   23900000  bin/soundemittersystem.dll
+scenefilecache       23b00000  bin/scenefilecache.dll
+vscript              23d00000  bin/vscript.dll
+vgui2                23f00000  bin/vgui2.dll
+vguimatsurface       24100000  bin/vguimatsurface.dll
+gameui               24400000  bin/gameui.dll
+serverbrowser        24800000  bin/serverbrowser.dll
+mss32                24a00000  bin/mss32.dll
+vaudio_miles         24c00000  bin/vaudio_miles.dll
+vaudio_speex         24e00000  bin/vaudio_speex.dll
+binkw32              25000000  bin/binkw32.dll
+valve_avi            25200000  bin/valve_avi.dll
+soundsystem          25400000  bin/soundsystem.dll
+unicode              25600000  bin/unicode.dll
+client               25800000  left4dead2/bin/client.dll
+server               26300000  left4dead2/bin/server.dll
+matchmaking          26e00000  left4dead2/bin/matchmaking.dll
+ucrtbase             27000000  SYS:ucrtbase.dll
+vcruntime140         27300000  SYS:vcruntime140.dll
+msvcp140             27500000  SYS:msvcp140.dll
+mssmp3               27700000  bin/mssmp3.asi
+# end of DLL slots: 27900000

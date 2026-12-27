@@ -1,0 +1,32 @@
+# code only data points at (tools/find-orphan-entries.py)
+22e6f5c2
+22e6f722
+22e6f733
+22e72d7d
+22e72d82
+22e74051
+22e74181
+22e744eb
+22e746ad
+22e746b9
+22e75c04
+22e77e9c
+22e78508
+22e78857
+22e7885b
+22e789bb
+22e789ce
+22e795c2
+22e795de
+22e7ba75
+22e7bcd5
+22e7bf63
+22e7c03c
+22e7c206
+# entries of the previous translation (tools/carry-entries.py)
+22e74f48
+22e74f50
+22e74f57
+22e78ac5
+22e7bd84
+22e7db40
