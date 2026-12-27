@@ -57,3 +57,7 @@ the APK is built from those copies, so a Windows update does not break an existi
 ## Settings
 
 `/sdcard/L4D2VR/picture.txt` on the headset explains its own options.
+
+## Legal
+
+Read the [legal terms](LEGAL.md). Licence: [MIT](LICENSE) for this project's own code; see [NOTICE](NOTICE.md) for the rest.
