@@ -9,3 +9,5 @@ buildtools/
 *.vpk
 *.keystore
 __pycache__/
+work/
+L4D2VR-Quest.apk

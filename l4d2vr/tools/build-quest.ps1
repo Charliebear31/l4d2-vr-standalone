@@ -4,19 +4,21 @@
 # The base game is not in the APK: tools\push-quest.ps1 copies it to /sdcard/L4D2VR.
 # usage: build-quest.ps1 [-Opt -O2] [-KeepGoing] [-NoLib] [-Pgo gen|<profdata>|none] [-Dir <build folder>]
 # PGO is on by default when E:\l4d2vr\pgo\l4d2.profdata exists (tools\quest-pgo.ps1 makes it; ~5% more fps)
-param([string]$Opt = '-O2', [switch]$DualCore, [switch]$KeepGoing, [switch]$NoLib, [string]$Pgo = '', [string]$Dir = 'E:\l4d2vr\build-a64', [int]$Trade = 0)
+param([string]$Opt = '-O2', [switch]$DualCore, [switch]$KeepGoing, [switch]$NoLib, [string]$Pgo = '', [string]$Dir = '', [int]$Trade = 0)
 $ErrorActionPreference = 'Stop'
-$root = (Split-Path (Split-Path $PSScriptRoot))
+. "$PSScriptRoot\paths.ps1"
+if (-not $Dir) { $Dir = "$L4Work\build-a64" }
+$root = $L4Root
 $here = "$root\l4d2vr"
 $sdk  = "$root\buildtools\android-sdk"
 $bt   = "$sdk\build-tools\36.1.0"
 $oxr  = "$sdk\openxr\1.1.65"
 $dir  = $Dir
-if (-not $Pgo -and (Test-Path 'E:\l4d2vr\pgo\l4d2.profdata')) { $Pgo = 'E:\l4d2vr\pgo\l4d2.profdata' }
+if (-not $Pgo -and (Test-Path "$L4Work\pgo\l4d2.profdata")) { $Pgo = "$L4Work\pgo\l4d2.profdata" }
 if ($Pgo -eq 'none') { $Pgo = '' }
 if ($Pgo) { "PGO: $Pgo" }
 function Remove-BuildPath([string]$p) {   # only inside the build folder
-  if ($p -and $p -match '^E:\\l4d2vr\\build-a64[^\\]*\\.' -and (Test-Path -LiteralPath $p)) { Remove-Item -LiteralPath $p -Recurse -Force }
+  if ($p -and $p.StartsWith("$dir\", [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $p)) { Remove-Item -LiteralPath $p -Recurse -Force }
 }
 New-Item -ItemType Directory -Force "$here\host\openxr" | Out-Null
 Copy-Item "$oxr\prefab\modules\headers\include\openxr\*.h" "$here\host\openxr\" -Force
@@ -139,7 +141,7 @@ Pop-Location
 if ($jr -ne 0) { throw 'adding the native libraries failed' }
 & "$bt\zipalign.exe" -f -p 4 $unsigned $aligned
 if ($LASTEXITCODE -ne 0) { throw 'zipalign failed' }
-$ks = 'E:\l4d2vr\l4d2vr-debug.keystore'
+$ks = "$L4Work\l4d2vr-debug.keystore"
 if (-not (Test-Path $ks)) {
   $ErrorActionPreference = 'Continue'   # keytool reports progress on stderr
   & "$root\buildtools\jdk\bin\keytool.exe" -genkeypair -keystore $ks -storepass android -keypass android -alias l4d2vr `

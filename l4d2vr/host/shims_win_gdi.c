@@ -13,7 +13,7 @@
 
 #define STBTT_STATIC
 #define STB_TRUETYPE_IMPLEMENTATION
-#include "../../bb/tools/third_party/stb_truetype.h"
+#include "third_party/stb_truetype.h"
 
 #define S(name) static void shim_GDI32_##name(Cpu *c)
 #define E(name) { "GDI32", #name, shim_GDI32_##name }

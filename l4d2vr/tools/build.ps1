@@ -8,23 +8,24 @@
 #   -Pgo gen: instrumented build (counters dumped by main_android.c); -Pgo <profdata>: optimized with it
 param([ValidateSet('x64','a64')][string]$Target = 'x64', [string]$Opt = '-O1', [switch]$Fast, [switch]$KeepGoing, [string]$BuildDir, [string]$Pgo = '')
 $ErrorActionPreference = 'Stop'
-$root  = (Split-Path (Split-Path $PSScriptRoot))
+. "$PSScriptRoot\paths.ps1"
+$root  = $L4Root
 $here  = "$root\l4d2vr"
-$py    = "$root\buildtools\msys64\ucrt64\bin\python.exe"
+$py    = $L4Python
 $bin   = "$root\buildtools\llvm-mingw-20261006-ucrt-x86_64\bin"
 $ninja = (Get-ChildItem "$root\buildtools\ninja" -Recurse -Filter ninja.exe | Select-Object -First 1).FullName
-$bdir  = if ($BuildDir) { $BuildDir } else { "E:\l4d2vr\build-$Target" + $(if ($Fast) { '-fast' } else { '' }) }
+$bdir  = if ($BuildDir) { $BuildDir } else { "$L4Work\build-$Target" + $(if ($Fast) { '-fast' } else { '' }) }
 if ($Fast -and $Opt -eq '-O1') { $Opt = '-O2' }
 $out   = if ($Target -eq 'a64') { "$bdir\libl4d2vr.so" } else { "$bdir\l4d2vr.exe" }
 New-Item -ItemType Directory -Force $bdir | Out-Null
 
-& $py -I "$here\tools\gen-modules.py" $here 'E:\l4d2vr\bin'
+& $py -I "$here\tools\gen-modules.py" $here "$L4Work\bin"
 if ($LASTEXITCODE -ne 0) { throw 'gen-modules failed' }
 
 function ConvertTo-Fwd([string]$p) { $p -replace '\\','/' }
 function Esc([string]$p) { $p -replace '\\','/' -replace ':','$:' }
 $where = if ($Fast) { '' } else { '-DFGM_WHERE' }
-$cflags = "$Opt $where -fno-strict-aliasing -ffp-contract=off -w -I$(ConvertTo-Fwd "$root\fgm\rt") -I$(ConvertTo-Fwd "$here\host") -I$(ConvertTo-Fwd "$here\modsrc\dxvk_new\include\vulkan\include")"
+$cflags = "$Opt $where -fno-strict-aliasing -ffp-contract=off -w -I$(ConvertTo-Fwd "$root\fgm\rt") -I$(ConvertTo-Fwd "$here\host") -I$(ConvertTo-Fwd $L4Vulkan)"
 if ($Target -eq 'a64') {
   $glue = "$root\buildtools\android-sdk\ndk\30.0.16248370\sources\android\native_app_glue"
   # direct calls between the translated functions (no PLT: -Bsymbolic), LSE atomics inline and
@@ -62,7 +63,7 @@ $sb = [Text.StringBuilder]::new()
 [void]$sb.AppendLine('  rspfile_content = $in')
 [void]$sb.AppendLine('  description = link $out')
 $objs = @()
-$mods = Get-ChildItem 'E:\l4d2vr\bin' -Directory | Where-Object { Test-Path "$($_.FullName)\gen\gen_table.c" }
+$mods = Get-ChildItem "$L4Work\bin" -Directory | Where-Object { Test-Path "$($_.FullName)\gen\gen_table.c" }
 foreach ($m in $mods) {
   foreach ($s in (Get-ChildItem "$($m.FullName)\gen" -Filter '*.c')) {
     $o = "$bdir\$($m.Name)_$($s.BaseName).o"

@@ -7,15 +7,18 @@
 # -Work/-Entries: a second work folder, e.g. for a Steam update, next to the one in use
 # -AddEntries: keep the analysed project, add the entries in entries\<name>.txt
 # (tools\find-orphan-entries.py), run the repair scripts again, export and translate
-param([string[]]$Only = @(), [switch]$KeepProject, [switch]$SkipGen, [switch]$AddEntries, [string]$Work = 'E:\l4d2vr', [string]$Entries = '')
+param([string[]]$Only = @(), [switch]$KeepProject, [switch]$SkipGen, [switch]$AddEntries, [string]$Work = '', [string]$Entries = '')
 $ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1 turns Ghidra's stderr into errors
-$root = (Split-Path (Split-Path $PSScriptRoot))
+. "$PSScriptRoot\paths.ps1"
+if (-not $Work) { $Work = $L4Work }
+$root = $L4Root
 $here = "$root\l4d2vr"
-$game = 'C:\Program Files (x86)\Steam\steamapps\common\Left 4 Dead 2'
+$game = $L4Game
 $env:JAVA_HOME = "$root\buildtools\jdk"
-$env:GHIDRA_HEADLESS_MAXMEM = '8G'
+$ram = [int]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
+$env:GHIDRA_HEADLESS_MAXMEM = "$([Math]::Max(3, [Math]::Min(8, [int]($ram / 2))))G"
 $gh = "$root\buildtools\ghidra\support\analyzeHeadless.bat"
-$py = "$root\buildtools\msys64\ucrt64\bin\python.exe"
+$py = $L4Python
 if (-not $Entries) { $Entries = "$here\entries" }
 $sp = "$Work\scripts"   # one folder: analyzeHeadless.bat splits -scriptPath at ';'
 New-Item -ItemType Directory -Force $sp, "$Work\in" | Out-Null

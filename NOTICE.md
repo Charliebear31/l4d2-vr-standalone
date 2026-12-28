@@ -8,3 +8,4 @@
   (the 1.1.8 build used here is from the fork https://github.com/keyou91/l4d2vr).
 - Some files under `l4d2vr/host/` are generated from interface descriptions (Vulkan registry, OpenVR and Steamworks
   method signatures).
+- `l4d2vr/host/third_party/stb_truetype.h`: by Sean Barrett, MIT or public domain (notice at the end of the file).
