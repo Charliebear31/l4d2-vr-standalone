@@ -12,7 +12,7 @@ import hashlib, os, re, sys
 game, root = sys.argv[1], sys.argv[2]
 SKIP = [
     r'^d3d9\.dll$', r'^openvr_api\.dll$', r'^manifest\.json$', r'^updatelog\.txt$', r'^vr/',
-    r'^debug\.log$', r'\.log$', r'^vrmod_log\.txt$', r'^viewmodel_[^/]*\.txt$', r'\.zip$', r'^steam_appid\.txt$',
+    r'^debug\.log$', r'\.log$', r'\.bak$', r'^vrmod_log\.txt$', r'^viewmodel_[^/]*\.txt$', r'\.zip$', r'^steam_appid\.txt$',
     r'^left4dead2/addons/.*\.vpk$', r'^left4dead2/addons/workshop/', r'^left4dead2/addonlist\.txt$',   # the user's own mods
     r'^left4dead2/cfg/cam\.cfg$',
     r'^left4dead2/materials/overlays/2965700751/', r'^left4dead2/sound/vrmod/',
