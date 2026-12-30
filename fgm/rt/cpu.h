@@ -385,6 +385,15 @@ static inline T rt_at_xadd##n(void *p, T v) { \
 static inline T rt_at_xchg##n(void *p, T v) { \
     if (RT_AT_ODD(p, n)) { T o; rt_lock(); memcpy(&o, p, n); memcpy(p, &v, n); rt_unlock(); return o; } \
     return __atomic_exchange_n((T *)p, v, __ATOMIC_SEQ_CST); } \
+static inline T rt_at_and##n(void *p, T v) { \
+    if (RT_AT_ODD(p, n)) { T o, w; rt_lock(); memcpy(&o, p, n); w = (T)(o & v); memcpy(p, &w, n); rt_unlock(); return o; } \
+    return __atomic_fetch_and((T *)p, v, __ATOMIC_SEQ_CST); } \
+static inline T rt_at_or##n(void *p, T v) { \
+    if (RT_AT_ODD(p, n)) { T o, w; rt_lock(); memcpy(&o, p, n); w = (T)(o | v); memcpy(p, &w, n); rt_unlock(); return o; } \
+    return __atomic_fetch_or((T *)p, v, __ATOMIC_SEQ_CST); } \
+static inline T rt_at_xor##n(void *p, T v) { \
+    if (RT_AT_ODD(p, n)) { T o, w; rt_lock(); memcpy(&o, p, n); w = (T)(o ^ v); memcpy(p, &w, n); rt_unlock(); return o; } \
+    return __atomic_fetch_xor((T *)p, v, __ATOMIC_SEQ_CST); } \
 static inline T rt_at_cas##n(void *p, T want, T v) { \
     if (RT_AT_ODD(p, n)) { T o; rt_lock(); memcpy(&o, p, n); if (o == want) memcpy(p, &v, n); rt_unlock(); return o; } \
     __atomic_compare_exchange_n((T *)p, &want, v, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST); return want; }
@@ -394,6 +403,16 @@ RT_AT(1, uint8_t) RT_AT(2, uint16_t) RT_AT(4, uint32_t) RT_AT(8, uint64_t)
 static inline uint64_t rt_lo_u128(u128 x) { return x.lo; }
 static inline uint64_t rt_lo_int(uint64_t x) { return x; }
 #define RT_LO64(x) _Generic((x), u128: rt_lo_u128, default: rt_lo_int)(x)
+/* SSE4.1 ROUNDSD / ROUNDSS: only the low element of dst changes. imm bit 2 = the current mode (MXCSR),
+ * else bits 0-1: nearest even, down, up, toward zero. */
+static inline double rt_round_imm(double v, uint64_t imm) {
+    if (imm & 4) return rint(v);
+    switch (imm & 3) { case 0: return rint(v); case 1: return floor(v); case 2: return ceil(v); default: return trunc(v); } }
+static inline u128 rt_roundsd(u128 a, uint64_t b, uint64_t imm) { double v; memcpy(&v, &b, 8); v = rt_round_imm(v, imm); memcpy(&a.lo, &v, 8); return a; }
+static inline u128 rt_roundss(u128 a, uint64_t b, uint64_t imm) { uint32_t w = (uint32_t)b; float v; memcpy(&v, &w, 4);
+    v = (float)rt_round_imm(v, imm); memcpy(&a.lo, &v, 4); return a; }
+#define co_roundsd(c, a, b, n) ({ __typeof__(b) b_ = (b); rt_roundsd((a), RT_LO64(b_), (n)); })
+#define co_roundss(c, a, b, n) ({ __typeof__(b) b_ = (b); rt_roundss((a), RT_LO64(b_), (n)); })
 static inline double co_fptan(Cpu *c, double v) { (void)c; return tan(v); }   /* FPTAN then pushes 1.0 (p-code does that part) */
 static inline u128 rt_divps(u128 a, u128 b) { float x[4], y[4]; u128_f(a, x); u128_f(b, y); for (int i = 0; i < 4; i++) x[i] /= y[i]; return f_u128(x); }
 static inline u128 rt_sqrtps(u128 b) { float y[4]; u128_f(b, y); for (int i = 0; i < 4; i++) y[i] = sqrtf(y[i]); return f_u128(y); }
