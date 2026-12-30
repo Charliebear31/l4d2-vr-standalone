@@ -271,6 +271,12 @@ def atomize(txt, ops):
             val = next(x[2][0] for x in rest if x[0] == 'COPY' and same(x[1], sv))
         else: val = next(x[2][0] for x in rest if x[1] is not None and x[1].sp == 'm')
         at = ('AT_XCHG', old, [A, val])
+    elif mn in ('AND', 'OR', 'XOR'):
+        # the first op that reads the old value must be the logic op itself; its other input is the operand
+        m, o, a = rest[1] if mem is None else rest[0]
+        got = o0 if mem is None else mem
+        if m != 'INT_' + mn or not any(same(v, got) for v in a): raise SystemExit('LOCK %s form: %s' % (mn, txt))
+        at = ('AT_' + mn, old, [A, next(v for v in a if not same(v, got))])
     else: raise SystemExit('LOCK form not handled: ' + txt)
     out, cur = pre + [at], old
     for m, o, a in rest:
